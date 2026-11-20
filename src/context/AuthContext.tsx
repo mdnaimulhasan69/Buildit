@@ -5,7 +5,8 @@ import {
   getStoredUser,
   setStoredAuth,
   clearStoredAuth,
-  apiFetch
+  apiFetch,
+  fetchMyProfile
 } from '../lib/api-client.ts';
 
 interface AuthContextType {
@@ -14,6 +15,8 @@ interface AuthContextType {
   isLoading: boolean;
   loginUser: (token: string, user: UserPublicProfile) => void;
   logoutUser: () => void;
+  /** Loads the newest name, bio and picture from the server (used after the profile is saved). */
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -35,7 +38,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const res = await apiFetch<{ user: UserPublicProfile }>('/api/auth/me');
       if (res.ok && res.data?.user) {
-        setUser(res.data.user);
+        // Keep what the browser already knows (for example the picture) and add the server's newest fields.
+        setUser({ ...(getStoredUser() || {}), ...res.data.user } as UserPublicProfile);
         setToken(storedTok);
       } else {
         clearStoredAuth();
@@ -60,8 +64,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+  const refreshUser = async () => {
+    const currentToken = getStoredToken();
+    if (!currentToken) return;
+    const res = await fetchMyProfile();
+    if (!res.ok || !res.user) return;
+    const base = (getStoredUser() || {}) as UserPublicProfile;
+    const merged: UserPublicProfile = {
+      ...base,
+      name: res.user.name ?? base.name,
+      bio: res.user.bio ?? undefined,
+      picture: res.user.picture ?? undefined,
+      socialLinks: res.user.socialLinks ?? base.socialLinks
+    };
+    setStoredAuth(currentToken, merged);
+    setUser(merged);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, loginUser, logoutUser }}>
+    <AuthContext.Provider value={{ user, token, isLoading, loginUser, logoutUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

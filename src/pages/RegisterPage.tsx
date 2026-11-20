@@ -23,6 +23,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // True only when Google sign-in is really set up. Until then the Google button and the "or" line stay hidden.
+  const [googleOn, setGoogleOn] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -136,6 +138,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
           {/* Continue with Google button (Part 2D) */}
           <GoogleSignInButton
             text="signup_with"
+            onAvailability={setGoogleOn}
             onSuccess={(googleUser) => {
               loginUser(getStoredToken() || '', googleUser);
               showSuccess('Account registered successfully via Google');
@@ -146,16 +149,18 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
             }}
           />
 
-          <div className="mt-6 relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200" />
+          {googleOn && (
+            <div className="mt-6 relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 text-gray-500 font-medium">Or register with email</span>
+              </div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-3 text-gray-500 font-medium">Or register with email</span>
-            </div>
-          </div>
+          )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+          <form onSubmit={handleSubmit} className={`${googleOn ? 'mt-6' : ''} space-y-5`} noValidate>
             {/* Field: Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">

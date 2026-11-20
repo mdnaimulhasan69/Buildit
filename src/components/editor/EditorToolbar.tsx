@@ -12,7 +12,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  History
+  History,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Move
 } from 'lucide-react';
 
 export type DeviceMode = 'desktop' | 'tablet' | 'phone';
@@ -38,6 +42,15 @@ interface EditorToolbarProps {
 
   // Version history (Part 2B)
   onOpenHistory?: () => void;
+
+  // Side panels: "Full canvas" hides both, "Reset layout" puts them back at the sides
+  fullCanvas?: boolean;
+  onToggleFullCanvas?: () => void;
+  onResetLayout?: () => void;
+
+  // Free move: drag any element anywhere on the canvas
+  freeMode?: boolean;
+  onToggleFreeMode?: () => void;
 }
 
 export const EditorToolbar: React.FC<EditorToolbarProps> = ({
@@ -56,7 +69,12 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
   canSave,
   saveStatusText,
   saveStatusType,
-  onOpenHistory
+  onOpenHistory,
+  fullCanvas,
+  onToggleFullCanvas,
+  onResetLayout,
+  freeMode,
+  onToggleFreeMode
 }) => {
   return (
     <header className="h-14 bg-white border-b border-gray-200 px-4 flex items-center justify-between select-none z-30 shrink-0">
@@ -143,7 +161,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
         <button
           type="button"
           onClick={onAdd200ElementsTest}
-          className="hidden lg:flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-md transition-colors"
+          className="hidden xl:flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-md transition-colors"
           title="Load 200 elements to verify canvas stays smooth (Requirement 7.9)"
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -160,6 +178,64 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           <ImageIcon className="w-4 h-4 text-blue-600" />
           <span>Add Image</span>
         </button>
+
+        {/* Free move: drag any element anywhere on the canvas */}
+        {onToggleFreeMode && (
+          <button
+            type="button"
+            data-free-move
+            onClick={onToggleFreeMode}
+            aria-pressed={!!freeMode}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+              freeMode
+                ? 'text-blue-700 bg-blue-50 border-blue-200'
+                : 'text-gray-700 bg-white hover:bg-gray-50 border-gray-200 shadow-2xs'
+            }`}
+            title={
+              freeMode
+                ? 'Free move is on: drag any element anywhere on the canvas. Click to turn it off.'
+                : 'Turn on Free move to drag any element anywhere on the canvas'
+            }
+          >
+            <Move className="w-4 h-4 text-blue-600" />
+            <span className="hidden xl:inline">{freeMode ? 'Free move: on' : 'Free move: off'}</span>
+          </button>
+        )}
+
+        {/* Full canvas: hide both side panels, or show them again */}
+        {onToggleFullCanvas && (
+          <button
+            type="button"
+            data-full-canvas
+            onClick={onToggleFullCanvas}
+            aria-pressed={!!fullCanvas}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+              fullCanvas
+                ? 'text-blue-700 bg-blue-50 border-blue-200'
+                : 'text-gray-700 bg-white hover:bg-gray-50 border-gray-200 shadow-2xs'
+            }`}
+            title={fullCanvas ? 'Show the side panels again' : 'Hide both side panels so the canvas fills the screen'}
+          >
+            {fullCanvas ? (
+              <Minimize2 className="w-4 h-4 text-blue-600" />
+            ) : (
+              <Maximize2 className="w-4 h-4 text-blue-600" />
+            )}
+            <span className="hidden xl:inline">{fullCanvas ? 'Show panels' : 'Full canvas'}</span>
+          </button>
+        )}
+        {onResetLayout && (
+          <button
+            type="button"
+            data-reset-layout
+            onClick={onResetLayout}
+            className="hidden xl:flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+            title="Put both panels back at the sides"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset layout</span>
+          </button>
+        )}
 
         {/* Delete Element Button */}
         <button

@@ -9,6 +9,15 @@ import { LeftPanel } from '../components/editor/LeftPanel.tsx';
 import { RightPanel } from '../components/editor/RightPanel.tsx';
 import { ImageUploadModal } from '../components/editor/ImageUploadModal.tsx';
 import { VersionHistoryModal } from '../components/editor/VersionHistoryModal.tsx';
+import { EditorLayout } from '../components/editor/EditorLayout.tsx';
+import { useEditorLayout } from '../components/editor/useEditorLayout.ts';
+import {
+  attachFreeMove,
+  nudgeSelected,
+  placeSelected,
+  zOrderSelected,
+  resetPositionSelected
+} from '../components/editor/freeCanvas.ts';
 import {
   EDITOR_BLOCKS,
   CANVAS_BASE_CSS
@@ -59,6 +68,30 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
   const [saveStatusType, setSaveStatusType] = useState<'saved' | 'saving' | 'error' | 'unsaved' | null>(null);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const isInitializingRef = useRef(true);
+
+  // Layout of the side panels (docked, floating or hidden), remembered in this browser
+  const { prefs, updatePrefs, fullCanvas, toggleFullCanvas, resetLayout, toggleFree } = useEditorLayout();
+  const workspaceRef = useRef<HTMLDivElement>(null);
+
+  // Free move (drag any element anywhere). The canvas code asks these refs, so the switch works at once.
+  const freeModeRef = useRef<boolean>(prefs.free);
+  const afterFreeChangeRef = useRef<() => void>(() => {});
+  const [styleVersion, setStyleVersion] = useState(0);
+  useEffect(() => {
+    freeModeRef.current = prefs.free;
+  }, [prefs.free]);
+
+  // After the panels move or hide, the canvas changes size: tell GrapesJS so its handles line up again
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      try {
+        editorInstanceRef.current?.refresh();
+      } catch {
+        // the editor is not ready yet
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, [prefs.left, prefs.right]);
 
   // Keep projectRef synced
   useEffect(() => {
@@ -258,6 +291,15 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
     setSaveStatusText('Unsaved changes');
     setSaveStatusType('unsaved');
   }, []);
+
+  // After the canvas moved an element by itself: refresh the style fields and mark the project as changed
+  const afterFreeChange = useCallback(() => {
+    setStyleVersion((v) => v + 1);
+    markUnsaved();
+  }, [markUnsaved]);
+  useEffect(() => {
+    afterFreeChangeRef.current = afterFreeChange;
+  }, [afterFreeChange]);
 
   // Restore snapshot version callback (Part 2B)
   const handleVersionRestored = useCallback((newCanvasData: any) => {
@@ -482,6 +524,26 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
           }
         }
       }
+
+      // 4. Free move: the arrow keys nudge the selected element (Shift = 10 px)
+      if (freeModeRef.current && !isCtrlOrMeta && !e.altKey && e.key.startsWith('Arrow')) {
+        const active = e.target as HTMLElement;
+        const isTyping =
+          active &&
+          (active.tagName === 'INPUT' ||
+            active.tagName === 'TEXTAREA' ||
+            active.tagName === 'SELECT' ||
+            active.isContentEditable);
+        if (!isTyping) {
+          const step = e.shiftKey ? 10 : 1;
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          if ((dx !== 0 || dy !== 0) && nudgeSelected(ed, dx, dy)) {
+            e.preventDefault();
+            afterFreeChangeRef.current();
+          }
+        }
+      }
     };
 
     window.addEventListener('keydown', handleEditorKeyDown);
@@ -503,6 +565,18 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
       // Ignore
     }
 
+    // Free move: drag any element anywhere (the toolbar button turns it on and off)
+    let detachFree: (() => void) | null = null;
+    try {
+      detachFree = attachFreeMove(
+        ed,
+        () => freeModeRef.current,
+        () => afterFreeChangeRef.current()
+      );
+    } catch (freeErr) {
+      console.warn('Free move is not available:', freeErr);
+    }
+
     editorInstanceRef.current = ed;
     (window as any).__grapesEditor = ed;
     setEditor(ed);
@@ -515,6 +589,11 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
 
     return () => {
       window.removeEventListener('keydown', handleEditorKeyDown);
+      try {
+        detachFree?.();
+      } catch {
+        // already gone
+      }
       ed.destroy();
       editorInstanceRef.current = null;
       setEditor(null);
@@ -672,35 +751,54 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
         saveStatusText={saveStatusText}
         saveStatusType={saveStatusType}
         onOpenHistory={() => setIsHistoryOpen(true)}
+        fullCanvas={fullCanvas}
+        onToggleFullCanvas={toggleFullCanvas}
+        onResetLayout={resetLayout}
+        freeMode={prefs.free}
+        onToggleFreeMode={toggleFree}
       />
 
-      {/* Main 3-Column Editor Layout (Requirement 7.1) */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Panel: Elements, Form fields, Widgets */}
-        <LeftPanel
-          editor={editor}
-          onOpenImageUpload={() => setIsImageModalOpen(true)}
-        />
-
-        {/* Center: Canvas (Wrapper + GrapesJS container) */}
-        <main className="flex-1 bg-slate-100 flex flex-col p-4 overflow-hidden relative">
-          <div className="relative flex-1 min-w-0 min-h-0 bg-white shadow-md rounded-lg overflow-hidden">
-            <div
-              id="gjs-canvas"
-              ref={editorContainerRef}
-              className="absolute inset-0"
-            />
-          </div>
-        </main>
-
-        {/* Right Panel: Style settings */}
-        <RightPanel
-          selectedComponent={selectedComponent}
-          onUpdateStyle={handleUpdateStyle}
-          onUpdateAttribute={handleUpdateAttribute}
-          onDeleteSelected={handleDeleteSelected}
-        />
-      </div>
+      {/* Editor layout (Requirement 7.1): the two side panels can be docked, floated anywhere or hidden */}
+      <EditorLayout
+        prefs={prefs}
+        onPrefsChange={updatePrefs}
+        workspaceRef={workspaceRef}
+        fullCanvas={fullCanvas}
+        leftPanel={
+          <LeftPanel
+            editor={editor}
+            onOpenImageUpload={() => setIsImageModalOpen(true)}
+          />
+        }
+        rightPanel={
+          <RightPanel
+            selectedComponent={selectedComponent}
+            onUpdateStyle={handleUpdateStyle}
+            onUpdateAttribute={handleUpdateAttribute}
+            onDeleteSelected={handleDeleteSelected}
+            styleVersion={styleVersion}
+            onPlace={(preset) => {
+              if (placeSelected(editorInstanceRef.current, preset)) afterFreeChange();
+            }}
+            onNudge={(dx, dy) => {
+              if (nudgeSelected(editorInstanceRef.current, dx, dy)) afterFreeChange();
+            }}
+            onZOrder={(which) => {
+              if (zOrderSelected(editorInstanceRef.current, which)) afterFreeChange();
+            }}
+            onResetPosition={() => {
+              if (resetPositionSelected(editorInstanceRef.current)) afterFreeChange();
+            }}
+          />
+        }
+        canvas={
+          <div
+            id="gjs-canvas"
+            ref={editorContainerRef}
+            className="absolute inset-0"
+          />
+        }
+      />
 
       {/* Image Upload Modal (Requirement 7.6 & 28.5) */}
       <ImageUploadModal

@@ -3,18 +3,20 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { useAlert } from '../components/AlertBanner.tsx';
 import { fetchMyProfile, updateProfileApi } from '../lib/api-client.ts';
 import { validateProfileName, validateProfileBio, validateSocialLink, validateProfilePicture } from '../lib/validation.ts';
-import { User, Camera, Link as LinkIcon, Plus, Trash2, ExternalLink, ArrowLeft, Check, AlertCircle } from 'lucide-react';
+import { User, Camera, Link as LinkIcon, Plus, Trash2, ExternalLink, ArrowLeft, Check, AlertCircle, LogOut } from 'lucide-react';
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 
 interface ProfilePageProps {
   navigate: (path: string) => void;
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ navigate }) => {
-  const { user: authUser, refreshUser } = useAuth();
+  const { user: authUser, refreshUser, logoutUser } = useAuth();
   const { showSuccess, showError } = useAlert();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -434,8 +436,32 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ navigate }) => {
               </>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => setConfirmOut(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-700 bg-white border border-red-300 hover:bg-red-50 rounded-lg transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Log out</span>
+          </button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmOut}
+        icon="logout"
+        title="Log out?"
+        message="You will need to log in again to open your projects."
+        confirmLabel="Yes, log out"
+        cancelLabel="Stay logged in"
+        onCancel={() => setConfirmOut(false)}
+        onConfirm={() => {
+          setConfirmOut(false);
+          logoutUser();
+          showSuccess('You have been logged out.');
+          navigate('/');
+        }}
+      />
     </div>
   );
 };

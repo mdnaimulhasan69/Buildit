@@ -22,6 +22,11 @@ export const CANVAS_BASE_CSS = `
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+  /* Free move: elements that are placed with left/top are measured from the page */
+  body {
+    position: relative;
+    z-index: 0;
+  }
   img {
     max-width: 100%;
     height: auto;

@@ -26,7 +26,7 @@ export const TEAM: TeamMember[] = [
     userId: 'team_naimul',
     name: 'Md. Naimul Hasan',
     studentId: 'CSE 032 08289',
-    role: 'Project Manager',
+    role: 'Project Manager and Leader',
     passion: 'Turning a big idea into a clear plan that the whole team can follow.',
     worked: ['Introduction and architecture', 'Use cases 1 to 6', 'User account and project states', 'Final editing'],
     email: 'naimul@team.buildit.invalid'
@@ -36,7 +36,7 @@ export const TEAM: TeamMember[] = [
     userId: 'team_tohidul',
     name: 'Tohidul Islam Hridoy',
     studentId: 'CSE 032 08294',
-    role: 'Team member',
+    role: 'System Analyst and Documentation',
     passion: 'Making complex systems easy to understand, one diagram at a time.',
     worked: ['Conceptual class diagram', 'Use cases 9 to 12, 17 and 18', 'Live editing and team member states'],
     email: 'tohidul@team.buildit.invalid'
@@ -46,7 +46,7 @@ export const TEAM: TeamMember[] = [
     userId: 'team_chirananda',
     name: 'Chirananda Baidya',
     studentId: 'CSE 032 08370',
-    role: 'Team member',
+    role: 'Research Assistant',
     passion: 'Caring about the small details that make software dependable.',
     worked: ['Use cases 7, 8, 13, 14 and 21', 'Activity and sequence diagrams'],
     email: 'chirananda@team.buildit.invalid'
@@ -56,12 +56,25 @@ export const TEAM: TeamMember[] = [
     userId: 'team_saifulla',
     name: 'Md. Saifulla',
     studentId: 'CSE 032 08333',
-    role: 'Team member',
+    role: 'Tester',
     passion: 'Checking every detail until the design and the requirements match.',
     worked: ['Use cases 15, 16, 19, 20, 22 and 23', 'Purchase state machine', 'Conclusion and design review'],
     email: 'saifulla@team.buildit.invalid'
   }
 ];
+
+/**
+ * Our teacher, thanked in the "A thank-you to our teacher" section on the home page.
+ * The title comes from PCIU's list of teachers: change it here if it needs to change.
+ * The photo is the group picture in public/team/faculty.jpg .
+ */
+export const FACULTY = {
+  name: 'Saima Jahan Sultana',
+  title: 'Lecturer',
+  department: 'Department of Computer Science and Engineering',
+  university: 'Port City International University',
+  photo: '/team/faculty.jpg'
+};
 
 export function memberBySlug(slug: string): TeamMember | undefined {
   return TEAM.find((m) => m.slug === slug);
@@ -188,7 +201,7 @@ export function buildSiteDocument(title: string, html: string, css: string, extr
     '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + escapeHtml(title) + '</title>' +
-    '<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}body{background:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+    '<style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}body{position:relative;z-index:0;background:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
     safeCss +
     '</style></head><body>' +
     String(html || '') +

@@ -8,21 +8,54 @@ import {
   Palette,
   MousePointer,
   CheckCircle2,
-  LayoutGrid
+  LayoutGrid,
+  Move
 } from 'lucide-react';
+import type { PlacePreset } from './freeCanvas.ts';
 
 interface RightPanelProps {
   selectedComponent: any | null;
   onUpdateStyle: (property: string, value: string) => void;
   onUpdateAttribute: (attr: string, value: string) => void;
   onDeleteSelected: () => void;
+  /** Counts up after the canvas changed an element's style by itself (a drag, a nudge), so the fields refresh. */
+  styleVersion?: number;
+  // Free move: the Position section only shows when these are given
+  onPlace?: (preset: PlacePreset) => void;
+  onNudge?: (dx: number, dy: number) => void;
+  onZOrder?: (which: 'front' | 'back') => void;
+  onResetPosition?: () => void;
 }
+
+const PLACE_SPOTS: Array<{ id: PlacePreset; icon: string; title: string }> = [
+  { id: 'tl', icon: '↖', title: 'Top-left corner' },
+  { id: 't', icon: '↑', title: 'Top, in the middle' },
+  { id: 'tr', icon: '↗', title: 'Top-right corner' },
+  { id: 'l', icon: '←', title: 'Left, in the middle' },
+  { id: 'c', icon: '●', title: 'Middle of the page' },
+  { id: 'r', icon: '→', title: 'Right, in the middle' },
+  { id: 'bl', icon: '↙', title: 'Bottom-left corner' },
+  { id: 'b', icon: '↓', title: 'Bottom, in the middle' },
+  { id: 'br', icon: '↘', title: 'Bottom-right corner' }
+];
+
+const NUDGES: Array<{ icon: string; title: string; dx: number; dy: number }> = [
+  { icon: '←', title: 'Move 1 px left', dx: -1, dy: 0 },
+  { icon: '↑', title: 'Move 1 px up', dx: 0, dy: -1 },
+  { icon: '↓', title: 'Move 1 px down', dx: 0, dy: 1 },
+  { icon: '→', title: 'Move 1 px right', dx: 1, dy: 0 }
+];
 
 export const RightPanel: React.FC<RightPanelProps> = ({
   selectedComponent,
   onUpdateStyle,
   onUpdateAttribute,
-  onDeleteSelected
+  onDeleteSelected,
+  styleVersion = 0,
+  onPlace,
+  onNudge,
+  onZOrder,
+  onResetPosition
 }) => {
   const [activeTab, setActiveTab] = useState<'style' | 'properties'>('style');
 
@@ -51,7 +84,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
     } catch (e) {
       console.warn('Error reading component data:', e);
     }
-  }, [selectedComponent]);
+  }, [selectedComponent, styleVersion]);
 
   const handleStyleChange = (prop: string, val: string) => {
     setStyles((prev) => ({ ...prev, [prop]: val }));
@@ -142,6 +175,76 @@ export const RightPanel: React.FC<RightPanelProps> = ({
       <div className="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
         {activeTab === 'style' ? (
           <>
+            {/* Position (free move) */}
+            {onPlace && (
+              <section className="space-y-3" data-position-section>
+                <div className="flex items-center gap-1.5 font-bold text-gray-700 border-b border-gray-100 pb-1">
+                  <Move className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Position</span>
+                </div>
+                <p className="text-[11px] text-gray-500 leading-snug">
+                  Drag the element on the canvas, or press the arrow keys (Shift = 10 px). You can also send it to a spot:
+                </p>
+                <div className="flex items-start gap-3">
+                  <div className="grid grid-cols-3 gap-1 w-[96px] shrink-0">
+                    {PLACE_SPOTS.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        data-place={s.id}
+                        title={s.title}
+                        onClick={() => onPlace(s.id)}
+                        className="h-7 rounded bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-gray-600 text-sm leading-none"
+                      >
+                        {s.icon}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <button
+                      type="button"
+                      data-zorder="front"
+                      onClick={() => onZOrder?.('front')}
+                      className="w-full px-2 py-1 text-[11px] font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded"
+                    >
+                      Bring to front
+                    </button>
+                    <button
+                      type="button"
+                      data-zorder="back"
+                      onClick={() => onZOrder?.('back')}
+                      className="w-full px-2 py-1 text-[11px] font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded"
+                    >
+                      Send to back
+                    </button>
+                    <button
+                      type="button"
+                      data-reset-position
+                      onClick={() => onResetPosition?.()}
+                      className="w-full px-2 py-1 text-[11px] font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-100 rounded"
+                      title="Put the element back in its normal place"
+                    >
+                      Reset position
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] text-gray-500 mr-1">Nudge 1 px</span>
+                  {NUDGES.map((n) => (
+                    <button
+                      key={n.icon}
+                      type="button"
+                      title={n.title}
+                      onClick={() => onNudge?.(n.dx, n.dy)}
+                      className="w-7 h-7 rounded bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-gray-600 text-sm leading-none"
+                    >
+                      {n.icon}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* Typography */}
             {isTextElement && (
               <section className="space-y-3">

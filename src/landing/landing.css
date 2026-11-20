@@ -287,6 +287,21 @@
 .bi .vision{margin-top:26px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.92);font-size:.97rem}
 .bi .src{margin-top:16px;font-size:.82rem;color:rgba(255,255,255,.6)}
 .bi .src a{color:#fff}
+.bi .tribute{position:relative;overflow-x:clip;background:linear-gradient(180deg,#fff 0%,var(--paper) 100%)}
+.bi .tribute-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(56px,8vw,100px)}
+.bi .tribute-photo{margin:0;border-radius:22px;overflow:hidden;background:var(--navy);border:6px solid #fff;outline:1px solid var(--line);box-shadow:0 30px 50px -28px rgba(22,48,200,.55)}
+.bi .tribute-photo img{display:block;width:100%;height:auto}
+.bi .tribute-photo figcaption{padding:12px 16px;background:var(--navy);color:rgba(255,255,255,.92);font-size:.9rem;line-height:1.4}
+.bi .tribute-text h2{margin-top:6px}
+.bi .tribute-text p{margin:0 0 14px;color:var(--ink-2);line-height:1.65}
+.bi .tribute-text .tribute-name{margin:16px 0 4px;font:700 1.55rem/1.15 var(--font-display);letter-spacing:-.015em;color:var(--ink)}
+.bi .tribute-text .tribute-role{margin:0 0 18px;color:var(--cobalt-2);font-weight:600;font-size:.98rem;line-height:1.45}
+.bi .tribute-text .tribute-quote{padding-left:14px;border-left:3px solid var(--sun);color:var(--ink);font-weight:500}
+.bi .tribute-sign{margin-top:22px;color:var(--ink)}
+.bi .tribute-sign b{display:block;font:700 1.08rem/1.25 var(--font-display)}
+.bi .tribute-sign span{display:block;margin-top:5px;color:var(--ink-2);font-size:.88rem;line-height:1.5}
+.bi .tribute-gift{display:inline-block;margin-top:16px;padding:.4em 1em;border-radius:99em;background:var(--mist);color:var(--cobalt-3);font-weight:600;font-size:.85rem}
+@media (max-width:900px){.bi .tribute-in{grid-template-columns:minmax(0,1fr)}}
 .bi .pciu-stack{position:relative;height:clamp(300px,40vw,470px);perspective:1200px}
 .bi .pf{position:absolute;border-radius:18px;overflow:hidden;background:#fff;border:6px solid #fff;box-shadow:0 34px 50px -22px rgba(0,0,0,.65);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .bi .pf img,.bi .pf svg{display:block;width:100%;height:100%;object-fit:cover}

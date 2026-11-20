@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import '../landing/landing.css';
 import { useAuth } from '../context/AuthContext.tsx';
 import { STARTER_TEMPLATES } from '../lib/starterTemplates.ts';
-import { DEMO_SITES, PCIU, PCIU_IMAGES, TEAM } from '../lib/siteData.ts';
+import { DEMO_SITES, FACULTY, PCIU, PCIU_IMAGES, TEAM } from '../lib/siteData.ts';
 import {
   Avatar,
   FallbackImg,
@@ -508,6 +508,50 @@ export const HomePage: React.FC<HomePageProps> = ({ navigate }) => {
                   <a className="tm-link" href={`/u/${m.userId}`} onClick={go(`/u/${m.userId}`)}>View public profile</a>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------ a thank-you to our teacher */}
+        <section className="tribute" id="thanks">
+          <div className="wrap tribute-in">
+            <figure className="tribute-photo">
+              <img
+                src={FACULTY.photo}
+                alt={`A group photo with ${FACULTY.name} of the ${FACULTY.department}, ${FACULTY.university}`}
+                loading="lazy"
+                onError={(e) => {
+                  const box = e.currentTarget.closest('figure') as HTMLElement | null;
+                  if (box) box.style.display = 'none';
+                }}
+              />
+              <figcaption>With Ma’am {FACULTY.name}, Department of CSE, PCIU</figcaption>
+            </figure>
+            <div className="tribute-text">
+              <span className="eyebrow">With honor and gratitude</span>
+              <h2>A thank-you to our teacher</h2>
+              <p className="tribute-name">{FACULTY.name}</p>
+              <p className="tribute-role">
+                {FACULTY.title}, {FACULTY.department}
+                <br />
+                {FACULTY.university}
+              </p>
+              <p>
+                Ma’am, thank you. A student project is never built by students alone. It stands on the time, the
+                patience and the guidance of a teacher.
+              </p>
+              <p>
+                Thank you for the lessons, for the questions that made us think harder, and for the care you show to
+                every student in the Department of CSE.
+              </p>
+              <p className="tribute-quote">
+                We built BuildIt to be useful to our university, and we hope it makes you proud.
+              </p>
+              <div className="tribute-sign">
+                <b>With respect and gratitude, Team BuildIt</b>
+                <span>{TEAM.map((m) => m.name).join(' · ')}</span>
+              </div>
+              <span className="tribute-gift">A small gift from Team BuildIt</span>
             </div>
           </div>
         </section>

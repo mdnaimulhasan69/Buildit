@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useAlert } from './AlertBanner.tsx';
+import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { Layout, LogOut, User as UserIcon } from 'lucide-react';
 
 interface NavbarProps {
@@ -11,14 +12,17 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
   const { user, logoutUser } = useAuth();
   const { showSuccess } = useAlert();
+  const [confirmOut, setConfirmOut] = useState(false);
 
   const handleLogout = () => {
+    setConfirmOut(false);
     logoutUser();
     showSuccess('You have been logged out.');
     navigate('/');
   };
 
   return (
+    <>
     <header className="w-full bg-white border-b border-gray-200 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
@@ -109,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
 
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={() => setConfirmOut(true)}
                 className="text-sm font-medium text-gray-700 hover:text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1"
               >
                 <LogOut className="w-4 h-4" />
@@ -153,5 +157,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
         </nav>
       </div>
     </header>
+    <ConfirmDialog
+      open={confirmOut}
+      icon="logout"
+      title="Log out?"
+      message="You will need to log in again to open your projects."
+      confirmLabel="Yes, log out"
+      cancelLabel="Stay logged in"
+      onCancel={() => setConfirmOut(false)}
+      onConfirm={handleLogout}
+    />
+    </>
   );
 };

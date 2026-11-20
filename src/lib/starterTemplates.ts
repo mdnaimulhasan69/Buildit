@@ -9,13 +9,18 @@ export interface StarterTemplateDef {
   css: string;
 }
 
+// The card picture is an SVG (XML), so a lone & or < in a title breaks the whole picture.
+// That is why "Room & Equipment Booking" showed a broken image.
+const escapeXml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 const makeSvgCard = (bgColor: string, accentColor: string, title: string, subtitle: string, iconType: string) => {
   return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380" fill="none">
     <rect width="600" height="380" rx="12" fill="${bgColor}"/>
     <rect x="30" y="30" width="540" height="44" rx="8" fill="${accentColor}" opacity="0.95"/>
-    <text x="50" y="58" fill="white" font-family="system-ui, sans-serif" font-size="16" font-weight="bold">${title}</text>
+    <text x="50" y="58" fill="white" font-family="system-ui, sans-serif" font-size="16" font-weight="bold">${escapeXml(title)}</text>
     <rect x="30" y="95" width="280" height="18" rx="4" fill="%234B5563"/>
-    <text x="30" y="135" fill="%236B7280" font-family="system-ui, sans-serif" font-size="13">${subtitle}</text>
+    <text x="30" y="135" fill="%236B7280" font-family="system-ui, sans-serif" font-size="13">${escapeXml(subtitle)}</text>
     <rect x="30" y="160" width="540" height="180" rx="10" fill="white" stroke="%23E5E7EB" stroke-width="2"/>
     <rect x="55" y="185" width="200" height="14" rx="3" fill="%239CA3AF"/>
     <rect x="55" y="210" width="490" height="36" rx="6" fill="%23F9FAFB" stroke="%23D1D5DB"/>
