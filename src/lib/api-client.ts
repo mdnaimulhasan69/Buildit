@@ -111,6 +111,8 @@ export async function fetchProjectById(id: string): Promise<{ ok: boolean; proje
 export async function createProjectApi(data: {
   title: string;
   templateId?: string;
+  /** "Select multiple": several templates joined into one project, in this order. */
+  templateIds?: string[];
 }): Promise<{ ok: boolean; project?: any; error?: string; field?: string }> {
   const res = await apiFetch<{ success: boolean; project: any }>('/api/projects', {
     method: 'POST',
@@ -255,3 +257,78 @@ export async function signInWithGoogleApi(credential: string, desiredUserId?: st
 
 
 
+
+// --- Teams ---
+
+export type TeamRole = 'host' | 'editor' | 'viewer';
+
+export interface TeamSummary {
+  id: number;
+  name: string;
+  description: string;
+  myRole: TeamRole;
+  memberCount: number;
+  projectCount: number;
+  createdAt: string;
+}
+
+export interface TeamMember {
+  id: number;
+  userId: string;
+  name: string;
+  role: TeamRole;
+  addedAt: string;
+}
+
+export interface TeamProject {
+  id: number;
+  title: string;
+  status: string;
+  updatedAt: string;
+  ownerId: number;
+  ownerName: string;
+  ownerUserId: string;
+}
+
+export interface TeamDetail {
+  team: { id: number; name: string; description: string; createdAt: string };
+  myRole: TeamRole;
+  members: TeamMember[];
+  projects: TeamProject[];
+}
+
+export type TeamResult<T> = { ok: true; data: T } | { ok: false; error: string; field?: string; status?: number };
+
+async function teamCall<T>(
+  endpoint: string,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
+  body?: unknown,
+  pick?: (data: any) => T
+): Promise<TeamResult<T>> {
+  const res = await apiFetch<any>(endpoint, {
+    method,
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+  });
+  if (res.ok) return { ok: true, data: pick ? pick(res.data) : (res.data as T) };
+  return { ok: false, error: res.error || 'Something went wrong. Please try again.', field: res.field, status: res.status };
+}
+
+export const teamsApi = {
+  list: () => teamCall<TeamSummary[]>('/api/teams', 'GET', undefined, (d) => d.teams || []),
+  create: (name: string, description: string) =>
+    teamCall<TeamSummary>('/api/teams', 'POST', { name, description }, (d) => d.team),
+  get: (teamId: number) => teamCall<TeamDetail>(`/api/teams/${teamId}`),
+  remove: (teamId: number) => teamCall<{ deleted: true }>(`/api/teams/${teamId}`, 'DELETE'),
+  addMember: (teamId: number, userId: string, role: 'editor' | 'viewer') =>
+    teamCall<TeamMember>(`/api/teams/${teamId}/members`, 'POST', { userId, role }, (d) => d.member),
+  setRole: (teamId: number, memberId: number, role: 'editor' | 'viewer') =>
+    teamCall<{ id: number; role: TeamRole }>(`/api/teams/${teamId}/members/${memberId}`, 'PUT', { role }),
+  removeMember: (teamId: number, memberId: number) =>
+    teamCall<{ removed: true; left: boolean; projectsTakenOut: number }>(`/api/teams/${teamId}/members/${memberId}`, 'DELETE'),
+  transferHost: (teamId: number, memberId: number) =>
+    teamCall<{ hostId: number }>(`/api/teams/${teamId}/transfer-host`, 'POST', { userId: memberId }),
+  addProject: (teamId: number, projectId: number) =>
+    teamCall<{ projectId: number }>(`/api/teams/${teamId}/projects`, 'POST', { projectId }),
+  removeProject: (teamId: number, projectId: number) =>
+    teamCall<{ projectId: number }>(`/api/teams/${teamId}/projects/${projectId}`, 'DELETE')
+};

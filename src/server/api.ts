@@ -27,6 +27,13 @@ import {
   canUserSaveProject
 } from './sanitizer.ts';
 import { User } from '../types/index.ts';
+import { combineTemplates, cleanTemplateIds } from '../lib/templateCombine.ts';
+import { getProjectRole } from './features/teamsService.ts';
+import type { CombinableTemplate } from '../lib/templateCombine.ts';
+
+// Makes a template's name or description safe to put inside HTML text.
+const escapeTemplateText = (s: unknown): string =>
+  String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const apiRouter = express.Router();
 
@@ -431,6 +438,19 @@ const authenticateUser = async (req: express.Request, res: express.Response, nex
   next();
 };
 
+// What a person is to a project that is not theirs: a member of its team (host, editor or viewer), or nothing.
+// If the Teams tables are missing for any reason the answer is "nothing", and owners are not affected.
+const teamRoleFor = async (user: any, project: any): Promise<'host' | 'editor' | 'viewer' | undefined> => {
+  if (!project?.teamId || String(project.ownerId) === String(user.id)) return undefined;
+  try {
+    const role = await getProjectRole(pool, Number(user.id), project);
+    return role && role !== 'owner' ? role : undefined;
+  } catch (err) {
+    console.warn('Notice checking the team role:', err);
+    return undefined;
+  }
+};
+
 // GET /api/projects - List user's projects (Requirement 5.1, 5.2, 29.3)
 apiRouter.get('/projects', authenticateUser, async (req, res) => {
   try {
@@ -453,12 +473,17 @@ apiRouter.get('/projects/:id', authenticateUser, async (req, res) => {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    // Access control check (Requirement 28.4 & 29.1): private project opened only by owner
+    // Access control check (Requirement 28.4 & 29.1): a private project is opened by its owner
+    // and by the members of its team (the role decides whether they can save).
+    let teamRole: 'host' | 'editor' | 'viewer' | undefined;
     if (project.ownerId !== String(user.id)) {
-      return res.status(403).json({ error: 'You do not have permission to do this' });
+      teamRole = await teamRoleFor(user, project);
+      if (!teamRole) {
+        return res.status(403).json({ error: 'You do not have permission to do this' });
+      }
     }
 
-    return res.json({ success: true, project });
+    return res.json({ success: true, project: teamRole ? { ...project, teamRole } : project });
   } catch (err: any) {
     console.error('Error fetching project:', err);
     return res.status(500).json({ error: 'Failed to open project. Please try again.' });
@@ -470,6 +495,7 @@ apiRouter.post('/projects', authenticateUser, async (req, res) => {
   try {
     const user = (req as any).user;
     const { title, templateId } = req.body;
+    const templateIds = cleanTemplateIds(req.body?.templateIds);
 
     // Validate title (Requirement 6.2: required and up to 80 characters)
     const titleCheck = validateProjectTitle(title);
@@ -490,8 +516,43 @@ apiRouter.post('/projects', authenticateUser, async (req, res) => {
       assets: []
     };
 
-    // If template chosen, copy template data (Requirement 2C, 6.3 & Clone)
-    if (templateId) {
+    // "Select multiple": several templates are joined into one project, in the order the user chose them.
+    if (templateIds.length > 0) {
+      const { STARTER_TEMPLATES } = await import('../lib/starterTemplates.ts');
+      const picked: CombinableTemplate[] = [];
+      for (const id of templateIds) {
+        const starter = STARTER_TEMPLATES.find(t => t.id === id);
+        if (starter) {
+          picked.push({ id: starter.id, name: starter.name, html: starter.html, css: starter.css });
+          continue;
+        }
+        let row: any = null;
+        try {
+          row = await db.getTemplateById(id);
+        } catch {
+          row = null;
+        }
+        if (row) {
+          picked.push({
+            id: row.id,
+            name: row.name,
+            html: `<h1>${escapeTemplateText(row.name)}</h1><p>${escapeTemplateText(row.description)}</p>`,
+            css: ''
+          });
+        }
+      }
+      if (picked.length === 0) {
+        return res.status(400).json({
+          error: 'We could not find the templates you chose. Please choose them again.',
+          field: 'templateIds'
+        });
+      }
+      canvasData =
+        picked.length === 1
+          ? { templateId: picked[0].id, templateName: picked[0].name, html: picked[0].html, css: picked[0].css }
+          : combineTemplates(picked);
+    } else if (templateId) {
+      // One template chosen: copy its data (Requirement 2C, 6.3 & Clone)
       const { STARTER_TEMPLATES } = await import('../lib/starterTemplates.ts');
       const foundStarter = STARTER_TEMPLATES.find(t => t.id === templateId);
       if (foundStarter) {
@@ -507,7 +568,7 @@ apiRouter.post('/projects', authenticateUser, async (req, res) => {
           canvasData = {
             templateId: template.id,
             templateName: template.name,
-            html: `<h1>${template.name}</h1><p>${template.description}</p>`,
+            html: `<h1>${escapeTemplateText(template.name)}</h1><p>${escapeTemplateText(template.description)}</p>`,
             css: ''
           };
         }
@@ -548,6 +609,7 @@ const handleProjectSave = async (req: express.Request, res: express.Response) =>
 
     // 2. Permission check (Requirement 8.7 & 28.4)
     // Only owner, team host, and editors can save. Viewer cannot.
+    project.teamRole = await teamRoleFor(user, project);
     if (!canUserSaveProject(user.id, project)) {
       return res.status(403).json({ error: 'You do not have permission to do this' });
     }
@@ -608,8 +670,8 @@ apiRouter.get('/projects/:id/snapshots', authenticateUser, async (req: express.R
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    // Permission check: owner or collaborator
-    if (String(project.ownerId) !== String(user.id) && project.visibility === 'private') {
+    // Permission check: owner, a member of the project's team, or anyone if the project is public
+    if (String(project.ownerId) !== String(user.id) && project.visibility === 'private' && !(await teamRoleFor(user, project))) {
       return res.status(403).json({ error: 'You do not have permission to do this' });
     }
 
@@ -632,7 +694,7 @@ apiRouter.get('/projects/:id/snapshots/:snapshotId', authenticateUser, async (re
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    if (String(project.ownerId) !== String(user.id) && project.visibility === 'private') {
+    if (String(project.ownerId) !== String(user.id) && project.visibility === 'private' && !(await teamRoleFor(user, project))) {
       return res.status(403).json({ error: 'You do not have permission to do this' });
     }
 
@@ -660,6 +722,7 @@ apiRouter.post('/projects/:id/snapshots/:snapshotId/restore', authenticateUser, 
     }
 
     // Only owner, team host, and editors can save/restore (Requirement 8.7 & 28.4)
+    project.teamRole = await teamRoleFor(user, project);
     if (!canUserSaveProject(user.id, project)) {
       return res.status(403).json({ error: 'You do not have permission to do this' });
     }
@@ -860,4 +923,8 @@ apiRouter.put('/users/profile', authenticateUser, async (req: express.Request, r
   }
 });
 
-
+// Teams and the other newer features live in src/server/features. They are loaded here after the core routes,
+// and a problem in one of them is only written to the log: the rest of the site keeps working.
+import('./features/index.ts')
+  .then((m) => m.registerFeatures({ router: apiRouter, pool, authenticateUser }))
+  .catch((err) => console.error('[BuildIt] The new features could not be loaded:', err?.message || err));

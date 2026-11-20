@@ -147,6 +147,14 @@ export async function initDatabase(): Promise<void> {
       console.warn('[BuildIt] Notice seeding demo accounts:', err.message);
     }
 
+    // 7. Tables of the newer features (teams, ...). A problem here never stops the site from starting.
+    try {
+      const { ensureFeatureTables } = await import('../server/features/index.ts');
+      await ensureFeatureTables(client);
+    } catch (err: any) {
+      console.warn('[BuildIt] Notice preparing the feature tables:', err.message);
+    }
+
     console.log('[BuildIt] Database tables and 7 student templates seeded');
   } catch (error: any) {
     console.error('[BuildIt] Database initialization note:', error.message);
