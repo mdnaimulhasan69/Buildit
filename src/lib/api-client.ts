@@ -222,15 +222,16 @@ export async function updateProfileApi(data: {
   return { ok: false, error: res.error, field: res.field };
 }
 
-export async function fetchGoogleAuthConfig(): Promise<{ configured: boolean; clientId: string | null }> {
+/** `failed` is true when the server could not be asked at all (so "not set up" is not the right message). */
+export async function fetchGoogleAuthConfig(): Promise<{ configured: boolean; clientId: string | null; failed?: boolean }> {
   try {
     const res = await apiFetch<{ configured: boolean; clientId: string | null }>('/api/auth/google/config');
     if (res.ok && res.data) {
       return res.data;
     }
-    return { configured: false, clientId: null };
+    return { configured: false, clientId: null, failed: true };
   } catch {
-    return { configured: false, clientId: null };
+    return { configured: false, clientId: null, failed: true };
   }
 }
 

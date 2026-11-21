@@ -18,6 +18,7 @@ import { ProfilePage } from './pages/ProfilePage.tsx';
 import { PublicProfilePage } from './pages/PublicProfilePage.tsx';
 import { TemplatesPage } from './pages/TemplatesPage.tsx';
 import { ShowcasePage } from './pages/ShowcasePage.tsx';
+import { LegalPage } from './pages/LegalPage.tsx';
 
 function MainRouter() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -79,6 +80,10 @@ function MainRouter() {
   } else if (currentPath.startsWith('/editor/')) {
     const projectId = currentPath.replace('/editor/', '');
     pageContent = <EditorPage projectId={projectId} navigate={navigate} />;
+  } else if (currentPath === '/privacy' || currentPath === '/privacy/') {
+    pageContent = <LegalPage kind="privacy" navigate={navigate} />;
+  } else if (currentPath === '/terms' || currentPath === '/terms/') {
+    pageContent = <LegalPage kind="terms" navigate={navigate} />;
   } else if (currentPath === '/templates') {
     pageContent = <TemplatesPage navigate={navigate} />;
   } else if (currentPath.startsWith('/templates/preview/')) {

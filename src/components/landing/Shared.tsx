@@ -32,7 +32,7 @@ interface LandingNavProps {
 }
 
 export const LandingNav: React.FC<LandingNavProps> = ({ navigate, solid, onSection, current }) => {
-  const { user, logoutUser } = useAuth();
+  const { user } = useAuth();
 
   const go = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -67,16 +67,8 @@ export const LandingNav: React.FC<LandingNavProps> = ({ navigate, solid, onSecti
           )}
         </nav>
         {user ? (
-          <button
-            type="button"
-            className="btn btn-nav"
-            onClick={() => {
-              logoutUser();
-              navigate('/');
-            }}
-          >
-            Log out
-          </button>
+          // Log out is not in the top bar. It is at the bottom of the Profile page.
+          <a className="btn btn-nav" href="/profile" onClick={go('/profile')}>Profile</a>
         ) : (
           <a className="btn btn-nav" href="/register" onClick={go('/register')}>Register</a>
         )}
@@ -95,6 +87,10 @@ export const LandingFooter: React.FC<{ navigate: (path: string) => void }> = ({ 
         <a href="/templates" onClick={(e) => { e.preventDefault(); navigate('/templates'); }}>Templates</a>
         {' · '}
         <a href="/register" onClick={(e) => { e.preventDefault(); navigate('/register'); }}>Register</a>
+        {' · '}
+        <a href="/privacy" onClick={(e) => { e.preventDefault(); navigate('/privacy'); }}>Privacy Policy</a>
+        {' · '}
+        <a href="/terms" onClick={(e) => { e.preventDefault(); navigate('/terms'); }}>Terms of Service</a>
       </span>
     </div>
   </footer>

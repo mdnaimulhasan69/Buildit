@@ -23,8 +23,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, redirectTo }) =>
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // True only when Google sign-in is really set up. Until then the Google button and the "or" line stay hidden.
-  const [googleOn, setGoogleOn] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -37,10 +35,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, redirectTo }) =>
         return next;
       });
     }
-  };
-
-  const handleGoogleClick = () => {
-    showError('Google sign-in is not set up yet');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -126,7 +120,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, redirectTo }) =>
           {/* Continue with Google button (Part 2D) */}
           <GoogleSignInButton
             text="signin_with"
-            onAvailability={setGoogleOn}
             onSuccess={(googleUser) => {
               loginUser(getStoredToken() || '', googleUser);
               showSuccess('Logged in successfully');
@@ -139,16 +132,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate, redirectTo }) =>
             }}
           />
 
-          {googleOn && (
-            <div className="mt-6 relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-3 text-gray-500 font-medium">Or log in with email</span>
-              </div>
+          <div className="mt-6 relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-200" />
             </div>
-          )}
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-3 text-gray-500 font-medium">Or log in with email</span>
+            </div>
+          </div>
 
           {generalError && (
             <div className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700" role="alert">

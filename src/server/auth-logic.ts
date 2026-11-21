@@ -92,6 +92,7 @@ export function recordFailedAttempt(record: LoginAttemptRecord | undefined, emai
 }
 
 import { OAuth2Client } from 'google-auth-library';
+import { readGoogleClaims, GOOGLE_NOT_SET_UP } from './googleClaims.ts';
 
 export async function verifyGoogleIdToken(token: string): Promise<{
   valid: boolean;
@@ -100,32 +101,19 @@ export async function verifyGoogleIdToken(token: string): Promise<{
 }> {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
-    return {
-      valid: false,
-      error: 'Google Sign-In is not configured. Please add GOOGLE_CLIENT_ID to your environment (see SETUP_STEPS.md step 1).'
-    };
+    return { valid: false, error: GOOGLE_NOT_SET_UP };
   }
 
   try {
+    // The library checks the signature, the audience (our Client ID) and the expiry date.
     const client = new OAuth2Client(clientId);
     const ticket = await client.verifyIdToken({
       idToken: token,
       audience: clientId
     });
-    const payload = ticket.getPayload();
-    if (!payload || !payload.email) {
-      return { valid: false, error: 'Invalid Google token payload' };
-    }
-
-    return {
-      valid: true,
-      payload: {
-        email: payload.email.toLowerCase(),
-        name: payload.name || payload.email.split('@')[0],
-        picture: payload.picture,
-        sub: payload.sub
-      }
-    };
+    // Then only a person with a verified email address is let in.
+    const claims = readGoogleClaims(ticket.getPayload());
+    return claims.valid ? { valid: true, payload: claims.payload } : { valid: false, error: claims.error };
   } catch (err: any) {
     console.error('Google token verification failed:', err.message);
     return {

@@ -1,28 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { useAlert } from './AlertBanner.tsx';
-import { ConfirmDialog } from './ConfirmDialog.tsx';
-import { Layout, LogOut, User as UserIcon } from 'lucide-react';
+import { Layout, User as UserIcon } from 'lucide-react';
 
 interface NavbarProps {
   currentPath: string;
   navigate: (path: string) => void;
 }
 
+// Log out is not in this top bar. It is at the bottom of the Profile page, with a confirmation.
 export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
-  const { user, logoutUser } = useAuth();
-  const { showSuccess } = useAlert();
-  const [confirmOut, setConfirmOut] = useState(false);
-
-  const handleLogout = () => {
-    setConfirmOut(false);
-    logoutUser();
-    showSuccess('You have been logged out.');
-    navigate('/');
-  };
+  const { user } = useAuth();
 
   return (
-    <>
     <header className="w-full bg-white border-b border-gray-200 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand */}
@@ -47,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
         {/* Navigation items */}
         <nav className="flex items-center gap-2 sm:gap-4">
           {user ? (
-            // Logged-in state: sees their name and "Log out"
+            // Logged-in state: sees the menu and their name (Log out is on the Profile page)
             <div className="flex items-center gap-2 sm:gap-4">
               <button
                 type="button"
@@ -110,15 +99,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
                 )}
                 <span className="truncate" title={user.name}>{user.name}</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => setConfirmOut(true)}
-                className="text-sm font-medium text-gray-700 hover:text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Log out</span>
-              </button>
             </div>
           ) : (
             // Visitor state: sees "Templates", "Log in", and "Register"
@@ -157,16 +137,5 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
         </nav>
       </div>
     </header>
-    <ConfirmDialog
-      open={confirmOut}
-      icon="logout"
-      title="Log out?"
-      message="You will need to log in again to open your projects."
-      confirmLabel="Yes, log out"
-      cancelLabel="Stay logged in"
-      onCancel={() => setConfirmOut(false)}
-      onConfirm={handleLogout}
-    />
-    </>
   );
 };
