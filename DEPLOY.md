@@ -38,7 +38,7 @@ Later, when you get a new ZIP from me, repeat steps 2 to 4 with the new files. F
 
    `NPM_CONFIG_LEGACY_PEER_DEPS` is needed because npm reports a version conflict between Vite and its plugins. Without it the first build stops with an `ERESOLVE` error. (The project also contains an `.npmrc` file with the same setting. Files that start with a dot are skipped by the GitHub upload page, so the variable is the safe way.)
 
-   Optional now: `ADMIN_EMAIL` (your own email). Leave the Google, SSLCommerz and email variables out for now.
+   Optional: `ADMIN_EMAIL` and `ADMIN_PASSWORD` make the administrator account (see README.md, "The administrator account"). Type the password only here in Render. Leave the SSLCommerz and email variables out for now.
 5. Open **Advanced**, set **Health Check Path** to `/healthz`.
 6. Click **Create Web Service**. The first build takes 5 to 10 minutes.
 

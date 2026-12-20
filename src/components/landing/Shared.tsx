@@ -60,6 +60,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({ navigate, solid, onSecti
           <a href="/templates" onClick={go('/templates')}>Templates</a>
           <a href="/#team" onClick={section('team')}>Team</a>
           <a href="/#pciu" onClick={section('pciu')}>PCIU</a>
+          {user?.role === 'administrator' && <a href="/admin" onClick={go('/admin')}>Admin</a>}
           {user ? (
             <a className="keep" href="/dashboard" onClick={go('/dashboard')}>Dashboard</a>
           ) : (

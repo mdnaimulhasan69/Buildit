@@ -131,6 +131,9 @@ apiRouter.get('/templates', async (_req, res) => {
   }
 });
 
+// What a suspended person is told. Suspending is done in the Admin panel (src/server/features/admin.ts).
+const SUSPENDED_MESSAGE = 'This account has been suspended. Please contact Team BuildIt.';
+
 // Register
 apiRouter.post('/auth/register', async (req, res) => {
   try {
@@ -261,6 +264,11 @@ apiRouter.post('/auth/login', async (req, res) => {
     // Login succeeded: reset failed attempts
     await db.clearLoginAttempts(normalizedEmail);
 
+    // A suspended account cannot log in (only a person who knows the password is told why)
+    if (user.status === 'suspended') {
+      return res.status(403).json({ error: SUSPENDED_MESSAGE, suspended: true });
+    }
+
     // Generate 7-day token
     const token = generateToken({
       id: user.id,
@@ -349,6 +357,11 @@ apiRouter.post('/auth/google', async (req, res) => {
       });
     }
 
+    // A suspended account cannot sign in with Google either
+    if (user.status === 'suspended') {
+      return res.status(403).json({ error: SUSPENDED_MESSAGE, suspended: true });
+    }
+
     // Generate standard 7-day token
     const token = generateToken({
       id: user.id,
@@ -400,6 +413,9 @@ apiRouter.get('/auth/me', async (req, res) => {
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
+  if (user.status === 'suspended') {
+    return res.status(403).json({ error: SUSPENDED_MESSAGE, suspended: true });
+  }
 
   return res.json({
     user: {
@@ -432,6 +448,10 @@ const authenticateUser = async (req: express.Request, res: express.Response, nex
   const user = await db.findUserById(verified.payload.id);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
+  }
+  // Every request is checked, so a suspension works at once, even for a person who is logged in
+  if (user.status === 'suspended') {
+    return res.status(403).json({ error: SUSPENDED_MESSAGE, suspended: true });
   }
 
   (req as any).user = user;

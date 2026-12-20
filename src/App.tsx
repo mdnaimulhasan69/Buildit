@@ -19,6 +19,7 @@ import { PublicProfilePage } from './pages/PublicProfilePage.tsx';
 import { TemplatesPage } from './pages/TemplatesPage.tsx';
 import { ShowcasePage } from './pages/ShowcasePage.tsx';
 import { LegalPage } from './pages/LegalPage.tsx';
+import { AdminPage } from './pages/AdminPage.tsx';
 
 function MainRouter() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -77,6 +78,8 @@ function MainRouter() {
     pageContent = <PublicProfilePage userId={targetUserId} navigate={navigate} />;
   } else if (currentPath === '/teams') {
     pageContent = <TeamsPage navigate={navigate} />;
+  } else if (currentPath === '/admin' || currentPath === '/admin/') {
+    pageContent = <AdminPage navigate={navigate} />;
   } else if (currentPath.startsWith('/editor/')) {
     const projectId = currentPath.replace('/editor/', '');
     pageContent = <EditorPage projectId={projectId} navigate={navigate} />;

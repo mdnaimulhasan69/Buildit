@@ -1,8 +1,57 @@
 # BuildIt: Collaborative No-Code Web Application Builder
 
-BuildIt is a web application for building small websites and forms without writing code. A student picks one of seven starter templates (sign-up, survey, event registration, attendance log, booking, portfolio, research page), changes it in a drag-and-drop editor, saves versions of it and comes back to it later. Teams, live editing, chat, a Publish button with form answers, the AI helper and the admin panel are planned but not built yet. `BUILD_PROGRESS.md` lists what is done and what is not.
+BuildIt is a web application for building small websites and forms without writing code. A student picks one of seven starter templates (sign-up, survey, event registration, attendance log, booking, portfolio, research page), or joins several of them into one project, changes it in a drag-and-drop editor, saves versions of it, shares it with a team and comes back to it later.
 
-This is the project of team BuildIt (4 students) for the course CSE-322 Software Engineering Sessional at Port City International University, Bangladesh.
+This is the project of team BuildIt (4 students) for the course CSE-322 Software Engineering Sessional at Port City International University (PCIU), Chattogram, Bangladesh.
+
+- **Live site:** https://buildit-pciu.onrender.com (a free server: the first visit can take up to a minute while it wakes up)
+- **Code:** the frontend and the backend are both in this one repository (see "Where the code is").
+
+---
+
+## Where the code is
+
+| Part | Technology | Folders and files |
+|------|------------|-------------------|
+| Frontend | React 19, Vite, Tailwind CSS, GrapesJS (the editor) | `src/pages`, `src/components`, `src/landing`, `src/lib`, `src/context`, `public`, `index.html` |
+| Backend | Node.js, Express, PostgreSQL (Neon) | `server.ts` (start-up), `src/server` (the API and its features), `src/db` (tables and demo data) |
+
+One Express server serves both the `/api` addresses and the built frontend.
+
+## What works today
+
+| Area | What you can do |
+|------|-----------------|
+| Accounts | Register and log in with email and password, or with Google. Five wrong passwords lock that email for 15 minutes. Log out is on the Profile page. |
+| Profiles | Name, bio, picture and social links on the Profile page. A public profile at `/u/<User ID>` (the email is never shown). |
+| Templates | 7 starter templates with a gallery and a live preview. Use one, or select several and join them into one project. |
+| Editor | Drag-and-drop editor with free placement of elements, save, 60-second autosave, undo and redo, and version history (20 saved versions, restore any of them). |
+| Teams | Create a team, add people by User ID as Host, Editor or Viewer, remove people, hand over the Host role, share projects with the team. A Viewer cannot save. |
+| Admin panel | `/admin`, only for administrators: the numbers of the site, all accounts with a search, suspend and reinstate an account, and an audit log of every change. A suspended person cannot log in or use the site. |
+| Home page | A 3D hero, a showcase of 7 demo sites (`/showcase`), the team and PCIU. |
+| Legal | Privacy Policy (`/privacy`) and Terms of Service (`/terms`). |
+
+## Not built yet
+
+Project chat, direct messages and notifications; editing together live; the Publish button with code export and form answers; the AI helper; ratings and reviews; PDF tools; sandbox payments; confirmation emails; "delete my account". `BUILD_PROGRESS.md` has the full list.
+
+---
+
+## The administrator account
+
+The administrator account is made every time the server starts, from two environment settings:
+
+- `ADMIN_EMAIL`: the login email of the administrator.
+- `ADMIN_PASSWORD`: its password, at least 8 characters with a letter and a number. Set it only in the host's settings (Render), never in a file or in GitHub.
+
+What happens:
+
+- If no account has that email, it is created (User ID `admin`, name `Administrator`). `ADMIN_USER_ID` and `ADMIN_NAME` can change those two.
+- If an account with that email exists, it becomes an administrator, is made active, and gets this password.
+- If only `ADMIN_EMAIL` is set, an existing account with that email becomes an administrator and keeps its own password.
+- If neither is set there is no administrator and the Admin panel stays closed. Nothing else is affected.
+
+The administrator logs in on the normal Log in page. An **Admin** link then appears in the top bar and opens `/admin`.
 
 ---
 
@@ -18,11 +67,17 @@ The application reads its settings from environment variables:
 2. **`DATABASE_URL`**:
    PostgreSQL connection string (e.g., from Neon or Render):
    `postgresql://username:password@ep-sample-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require`
-   - When provided, BuildIt connects directly with SSL enabled and automatically creates all required tables (`users`, `templates`, `login_attempts`, `projects`, `snapshots`) and seeds the 7 starter templates on startup.
+   - When provided, BuildIt connects directly with SSL enabled and automatically creates all required tables (`users`, `templates`, `login_attempts`, `projects`, `snapshots`, `teams`, `team_members`, `admin_audit_log`) and seeds the 7 starter templates on startup.
    - When omitted in AI Studio, BuildIt connects via the platform's `SQL_HOST`, `SQL_USER`, `SQL_PASSWORD`, and `SQL_DB_NAME` proxy variables.
 
 3. **`PORT`**:
    The network port for the HTTP server (defaults to `3000`).
+
+4. **`GOOGLE_CLIENT_ID`** (optional):
+   The Client ID of a Google "Web application" OAuth client. Without it the "Continue with Google" button explains that Google sign-in is not set up yet. It is a public value; the Client secret is never needed.
+
+5. **`ADMIN_EMAIL`, `ADMIN_PASSWORD`** (optional; `ADMIN_USER_ID` and `ADMIN_NAME` are optional too):
+   Make the administrator account, see "The administrator account" above.
 
 ---
 
@@ -57,6 +112,16 @@ BuildIt runs on any standard Node.js hosting platform (such as Render) with a Po
    ```
 
 The server listens on `0.0.0.0` at the port specified in `PORT` (or 3000), serving both `/api` endpoints and the frontend single-page application with client-side routing.
+
+---
+
+## Tests
+
+The rules and services have unit tests that run with Node's test runner, for example:
+
+```bash
+npx tsx --test src/server/features/adminRules.test.ts src/server/features/teamRules.test.ts src/server/googleClaims.test.ts src/lib/templateCombine.test.ts
+```
 
 ---
 

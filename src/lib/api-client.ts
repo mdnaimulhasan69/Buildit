@@ -333,3 +333,82 @@ export const teamsApi = {
   removeProject: (teamId: number, projectId: number) =>
     teamCall<{ projectId: number }>(`/api/teams/${teamId}/projects/${projectId}`, 'DELETE')
 };
+
+
+// --- Admin panel (administrators only) ---
+
+export interface AdminOverview {
+  users: number;
+  suspendedUsers: number;
+  administrators: number;
+  newUsersLast7Days: number;
+  projects: number;
+  publishedProjects: number;
+  /** null when the Teams tables are not available */
+  teams: number | null;
+  auditEntries: number;
+}
+
+export interface AdminUserRow {
+  id: number;
+  userId: string;
+  name: string;
+  email: string;
+  role: 'user' | 'administrator';
+  status: 'active' | 'suspended';
+  createdAt: string;
+  projectCount: number;
+}
+
+export interface AdminAuditRow {
+  id: number;
+  actor: string;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  target: string | null;
+  detail: string | null;
+  createdAt: string;
+}
+
+export interface AdminPageOf<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+async function adminCall<T>(
+  endpoint: string,
+  method: 'GET' | 'POST' = 'GET',
+  body?: unknown,
+  pick?: (data: any) => T
+): Promise<TeamResult<T>> {
+  const res = await apiFetch<any>(endpoint, {
+    method,
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+  });
+  if (res.ok) return { ok: true, data: pick ? pick(res.data) : (res.data as T) };
+  return { ok: false, error: res.error || 'Something went wrong. Please try again.', field: res.field, status: res.status };
+}
+
+export const adminApi = {
+  overview: () => adminCall<AdminOverview>('/api/admin/overview', 'GET', undefined, (d) => d.overview),
+  users: (q: string, page: number) =>
+    adminCall<AdminPageOf<AdminUserRow>>(`/api/admin/users?q=${encodeURIComponent(q)}&page=${page}`),
+  suspend: (id: number, reason: string) =>
+    adminCall<{ id: number; userId: string; status: 'active' | 'suspended' }>(
+      `/api/admin/users/${id}/suspend`,
+      'POST',
+      { reason },
+      (d) => d.user
+    ),
+  unsuspend: (id: number) =>
+    adminCall<{ id: number; userId: string; status: 'active' | 'suspended' }>(
+      `/api/admin/users/${id}/unsuspend`,
+      'POST',
+      {},
+      (d) => d.user
+    ),
+  audit: (page: number) => adminCall<AdminPageOf<AdminAuditRow>>(`/api/admin/audit?page=${page}`)
+};

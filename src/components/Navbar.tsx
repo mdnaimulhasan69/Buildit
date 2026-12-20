@@ -74,6 +74,21 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
                 Teams
               </button>
 
+              {user.role === 'administrator' && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/admin')}
+                  className={`text-sm font-medium px-3 py-1.5 rounded-md transition-colors ${
+                    currentPath === '/admin'
+                      ? 'text-blue-600 bg-blue-50'
+                      : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
+                  }`}
+                  data-nav-admin
+                >
+                  Admin
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => navigate('/profile')}
