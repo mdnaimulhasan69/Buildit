@@ -114,6 +114,9 @@ export const RightPanel: React.FC<RightPanelProps> = ({
           <p className="text-[11px] text-gray-400 max-w-[200px]">
             Click any text, button, container or image on the canvas to edit styles.
           </p>
+          <p data-typing-tip className="mt-3 text-[11px] text-gray-500 max-w-[200px] leading-snug">
+            To type in a text, <strong className="font-semibold text-gray-700">double-click</strong> it.
+          </p>
         </div>
       </aside>
     );
@@ -144,6 +147,17 @@ export const RightPanel: React.FC<RightPanelProps> = ({
           <span>Delete</span>
         </button>
       </div>
+
+      {/* How to type, and how to remove (Backspace does not remove an element) */}
+      {!isImageElement && (
+        <p
+          data-typing-tip
+          className="px-3 py-2 text-[11px] leading-snug text-blue-900 bg-blue-50 border-b border-blue-100"
+        >
+          To type in a text, <strong className="font-semibold">double-click</strong> it on the canvas. To remove the
+          selected element, press the <strong className="font-semibold">Delete</strong> key.
+        </p>
+      )}
 
       {/* Tabs */}
       <div className="flex border-b border-gray-200 bg-gray-50 p-1 gap-1">

@@ -25,7 +25,7 @@ One Express server serves both the `/api` addresses and the built frontend.
 | Accounts | Register and log in with email and password, or with Google. Five wrong passwords lock that email for 15 minutes. Log out is on the Profile page. |
 | Profiles | Name, bio, picture and social links on the Profile page. A public profile at `/u/<User ID>` (the email is never shown). |
 | Templates | 7 starter templates with a gallery and a live preview. Use one, or select several and join them into one project. |
-| Editor | Drag-and-drop editor with free placement of elements, save, 60-second autosave, undo and redo, and version history (20 saved versions, restore any of them). |
+| Editor | Drag-and-drop editor with free placement of elements, save, 60-second autosave, undo and redo, and version history (20 saved versions, restore any of them). Click an element to select it. **Double-click a text to type in it.** The Delete key (or the Delete button) removes the selected element; Backspace only erases letters and never removes an element. |
 | Teams | Create a team, add people by User ID as Host, Editor or Viewer, remove people, hand over the Host role, share projects with the team. A Viewer cannot save. |
 | Admin panel | `/admin`, only for administrators: the numbers of the site, all accounts with a search, suspend and reinstate an account, and an audit log of every change. A suspended person cannot log in or use the site. |
 | Home page | A 3D hero, a showcase of 7 demo sites (`/showcase`), the team and PCIU. |
@@ -121,7 +121,7 @@ The server listens on `0.0.0.0` at the port specified in `PORT` (or 3000), servi
 The rules and services have unit tests that run with Node's test runner, for example:
 
 ```bash
-npx tsx --test src/server/features/adminRules.test.ts src/server/features/teamRules.test.ts src/server/googleClaims.test.ts src/lib/templateCombine.test.ts src/lib/plannedFeatures.test.ts
+npx tsx --test src/server/features/adminRules.test.ts src/server/features/teamRules.test.ts src/server/googleClaims.test.ts src/lib/templateCombine.test.ts src/lib/plannedFeatures.test.ts src/components/editor/editorKeys.test.ts
 ```
 
 ---

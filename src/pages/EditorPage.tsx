@@ -22,6 +22,7 @@ import {
   EDITOR_BLOCKS,
   CANVAS_BASE_CSS
 } from '../components/editor/blockDefinitions.ts';
+import { removeRiskyKeymaps, shouldDeleteSelected } from '../components/editor/editorKeys.ts';
 
 interface EditorPageProps {
   projectId: string;
@@ -470,6 +471,11 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
       // Ignore if keymap not registered yet
     }
 
+    // Typing safety: switch off the one-key shortcuts of GrapesJS (W, A, S, D move the selection to another
+    // element, Backspace removes the selected element). Only the Delete key and the Delete button remove one.
+    removeRiskyKeymaps(ed.Keymaps);
+    ed.on('load', () => removeRiskyKeymaps(ed.Keymaps));
+
     // Single-step keyboard handler: Ctrl+Z (Undo 1 step), Ctrl+Y / Ctrl+Shift+Z (Redo 1 step), Delete
     const handleEditorKeyDown = (e: KeyboardEvent) => {
       const isCtrlOrMeta = e.ctrlKey || e.metaKey;
@@ -507,21 +513,15 @@ export const EditorPage: React.FC<EditorPageProps> = ({ projectId, navigate }) =
         }
       }
 
-      // 3. Delete selected element
-      if (e.key === 'Delete' || e.key === 'Backspace') {
-        const active = e.target as HTMLElement;
-        const isEditingInput =
-          active &&
-          (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
-        if (!isEditingInput) {
-          const selected = ed.getSelected();
-          if (selected && selected.is('wrapper') === false) {
-            e.preventDefault();
-            selected.remove();
-            setSelectedComponent(null);
-            countComponents(ed);
-            markUnsaved();
-          }
+      // 3. Delete selected element: only the Delete key (Backspace is for erasing letters), never while typing
+      if (shouldDeleteSelected({ key: e.key, target: e.target as HTMLElement | null })) {
+        const selected = ed.getSelected();
+        if (selected && selected.is('wrapper') === false) {
+          e.preventDefault();
+          selected.remove();
+          setSelectedComponent(null);
+          countComponents(ed);
+          markUnsaved();
         }
       }
 
