@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Move
 } from 'lucide-react';
+import { EditorMoreMenu, EditorPublishButton } from '../features/EditorSoonMenu.tsx';
 
 export type DeviceMode = 'desktop' | 'tablet' | 'phone';
 
@@ -77,32 +78,35 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
   onToggleFreeMode
 }) => {
   return (
-    <header className="h-14 bg-white border-b border-gray-200 px-4 flex items-center justify-between select-none z-30 shrink-0">
+    <header
+      data-editor-toolbar
+      className="relative h-14 bg-white border-b border-gray-200 px-4 flex items-center justify-between select-none z-30 shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:thin]"
+    >
       {/* Left: Back + Project Info */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onBack}
-          className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+          className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors shrink-0"
           title="Back to dashboard"
           aria-label="Back to dashboard"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
 
-        <div className="h-5 w-px bg-gray-200" />
+        <div className="h-5 w-px bg-gray-200 shrink-0" />
 
-        <div className="flex items-center gap-2 max-w-xs sm:max-w-md">
+        <div className="flex items-center gap-2 max-w-xs sm:max-w-md min-w-[5rem]">
           <span className="font-bold text-gray-900 text-sm sm:text-base truncate" title={title}>
             {title}
           </span>
-          <span className="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full uppercase tracking-wider">
+          <span className="hidden lg:inline shrink-0 text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full uppercase tracking-wider">
             Draft
           </span>
         </div>
       </div>
 
       {/* Center: Device Switcher (Requirement 7.7) */}
-      <div className="flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200">
+      <div className="flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200 shrink-0">
         <button
           type="button"
           onClick={() => onDeviceChange('desktop')}
@@ -114,7 +118,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           title="Desktop view"
         >
           <Monitor className="w-3.5 h-3.5" />
-          <span>Desktop</span>
+          <span className="max-[1800px]:sr-only">Desktop</span>
         </button>
 
         <button
@@ -128,7 +132,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           title="Tablet view (768px)"
         >
           <Tablet className="w-3.5 h-3.5" />
-          <span>Tablet</span>
+          <span className="max-[1800px]:sr-only">Tablet</span>
         </button>
 
         <button
@@ -142,19 +146,23 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           title="Phone view (360px)"
         >
           <Smartphone className="w-3.5 h-3.5" />
-          <span>Phone</span>
+          <span className="max-[1800px]:sr-only">Phone</span>
         </button>
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         {/* Canvas elements counter (Requirement 7.9) */}
         <div
-          className="hidden md:flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-gray-500 bg-slate-50 border border-gray-200 rounded-md"
+          data-element-counter
+          className="hidden min-[1600px]:flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-gray-500 bg-slate-50 border border-gray-200 rounded-md"
           title="Total canvas elements (tested up to 200 elements)"
         >
           <Layers className="w-3.5 h-3.5 text-gray-400" />
-          <span>{elementCount} elements</span>
+          <span>
+            {elementCount}
+            <span className="max-[1900px]:sr-only"> elements</span>
+          </span>
         </div>
 
         {/* 200 elements stress test button */}
@@ -165,7 +173,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           title="Load 200 elements to verify canvas stays smooth (Requirement 7.9)"
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span>200 Elements Test</span>
+          <span className="max-[1900px]:sr-only">200 Elements Test</span>
         </button>
 
         {/* Add Image Button (Requirement 7.6) */}
@@ -176,7 +184,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           title="Add an image in JPG, PNG, WebP or SVG format (up to 5 MB)"
         >
           <ImageIcon className="w-4 h-4 text-blue-600" />
-          <span>Add Image</span>
+          <span className="max-xl:sr-only">Add Image</span>
         </button>
 
         {/* Free move: drag any element anywhere on the canvas */}
@@ -198,7 +206,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             }
           >
             <Move className="w-4 h-4 text-blue-600" />
-            <span className="hidden xl:inline">{freeMode ? 'Free move: on' : 'Free move: off'}</span>
+            <span className="max-2xl:sr-only">{freeMode ? 'Free move: on' : 'Free move: off'}</span>
           </button>
         )}
 
@@ -221,7 +229,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             ) : (
               <Maximize2 className="w-4 h-4 text-blue-600" />
             )}
-            <span className="hidden xl:inline">{fullCanvas ? 'Show panels' : 'Full canvas'}</span>
+            <span className="max-2xl:sr-only">{fullCanvas ? 'Show panels' : 'Full canvas'}</span>
           </button>
         )}
         {onResetLayout && (
@@ -229,11 +237,11 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             type="button"
             data-reset-layout
             onClick={onResetLayout}
-            className="hidden xl:flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Put both panels back at the sides"
+            className="hidden 2xl:flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+            title="Reset layout: put both panels back at the sides"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset layout</span>
+            <span className="sr-only">Reset layout</span>
           </button>
         )}
 
@@ -250,7 +258,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           title="Delete selected element (or press Delete key)"
         >
           <Trash2 className="w-4 h-4" />
-          <span>Delete</span>
+          <span className="max-xl:sr-only">Delete</span>
         </button>
 
         <div className="h-5 w-px bg-gray-200 mx-1" />
@@ -258,7 +266,9 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
         {/* Save Status Text (Requirement 8.3 & exact messages) */}
         {saveStatusText && (
           <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-all max-w-xs truncate ${
+            className={`relative flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+              saveStatusType === 'error' ? 'max-w-[15rem] leading-tight' : 'max-w-[16rem] 2xl:max-w-xs truncate'
+            } ${
               saveStatusType === 'saved'
                 ? 'text-emerald-700 bg-emerald-50 border border-emerald-200'
                 : saveStatusType === 'error'
@@ -274,7 +284,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             {saveStatusType === 'error' && <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />}
             {saveStatusType === 'saving' && <Loader2 className="w-3.5 h-3.5 text-blue-600 animate-spin shrink-0" />}
             {saveStatusType === 'unsaved' && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />}
-            <span className="truncate">{saveStatusText}</span>
+            <span className={saveStatusType === 'error' ? 'line-clamp-2' : 'truncate max-xl:sr-only'}>{saveStatusText}</span>
           </div>
         )}
 
@@ -287,9 +297,12 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             title="View saved version history and snapshots"
           >
             <History className="w-3.5 h-3.5 text-gray-500" />
-            <span>History</span>
+            <span className="max-[1700px]:sr-only">History</span>
           </button>
         )}
+
+        {/* More tools that are coming soon: each one opens a preview window */}
+        <EditorMoreMenu />
 
         {/* Save Button (Requirement 8.1 & 8.7: switched off for viewers) */}
         <button
@@ -317,6 +330,9 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             </>
           )}
         </button>
+
+        {/* Publish is not built yet: this button opens a "Coming soon" preview */}
+        <EditorPublishButton />
       </div>
     </header>
   );

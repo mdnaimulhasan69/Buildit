@@ -89,6 +89,8 @@ export const LandingFooter: React.FC<{ navigate: (path: string) => void }> = ({ 
         {' · '}
         <a href="/register" onClick={(e) => { e.preventDefault(); navigate('/register'); }}>Register</a>
         {' · '}
+        <a href="/roadmap" onClick={(e) => { e.preventDefault(); navigate('/roadmap'); }}>Roadmap</a>
+        {' · '}
         <a href="/privacy" onClick={(e) => { e.preventDefault(); navigate('/privacy'); }}>Privacy Policy</a>
         {' · '}
         <a href="/terms" onClick={(e) => { e.preventDefault(); navigate('/terms'); }}>Terms of Service</a>

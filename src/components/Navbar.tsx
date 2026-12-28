@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
-import { Layout, User as UserIcon } from 'lucide-react';
+import { Layout, User as UserIcon, Bell } from 'lucide-react';
+import { ComingSoonButton } from './features/ComingSoonButton.tsx';
 
 interface NavbarProps {
   currentPath: string;
@@ -100,6 +101,17 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPath, navigate }) => {
               >
                 Profile
               </button>
+
+              {/* Notifications are not built yet: the bell opens a "Coming soon" preview */}
+              <ComingSoonButton
+                featureId="notifications"
+                navigate={navigate}
+                title="Notifications (coming soon)"
+                ariaLabel="Notifications (coming soon)"
+                className="hidden sm:inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+              >
+                <Bell className="w-5 h-5" />
+              </ComingSoonButton>
 
               <button
                 type="button"

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.tsx';
 import { fetchProjects } from '../lib/api-client.ts';
 import { Project } from '../types/index.ts';
 import { NewProjectModal } from '../components/NewProjectModal.tsx';
+import { WhatsNextStrip } from '../components/features/WhatsNextStrip.tsx';
 import { Plus, Search, Folder, Users, Calendar, ArrowRight, Layout } from 'lucide-react';
 
 interface DashboardPageProps {
@@ -261,6 +262,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ navigate }) => {
             )}
           </>
         )}
+
+        {/* Features that are still previews */}
+        <WhatsNextStrip navigate={navigate} />
       </div>
 
       {/* New Project Dialog */}

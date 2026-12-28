@@ -20,6 +20,7 @@ import { TemplatesPage } from './pages/TemplatesPage.tsx';
 import { ShowcasePage } from './pages/ShowcasePage.tsx';
 import { LegalPage } from './pages/LegalPage.tsx';
 import { AdminPage } from './pages/AdminPage.tsx';
+import { RoadmapPage } from './pages/RoadmapPage.tsx';
 
 function MainRouter() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -83,6 +84,8 @@ function MainRouter() {
   } else if (currentPath.startsWith('/editor/')) {
     const projectId = currentPath.replace('/editor/', '');
     pageContent = <EditorPage projectId={projectId} navigate={navigate} />;
+  } else if (currentPath === '/roadmap' || currentPath === '/roadmap/') {
+    pageContent = <RoadmapPage navigate={navigate} />;
   } else if (currentPath === '/privacy' || currentPath === '/privacy/') {
     pageContent = <LegalPage kind="privacy" navigate={navigate} />;
   } else if (currentPath === '/terms' || currentPath === '/terms/') {

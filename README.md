@@ -30,10 +30,11 @@ One Express server serves both the `/api` addresses and the built frontend.
 | Admin panel | `/admin`, only for administrators: the numbers of the site, all accounts with a search, suspend and reinstate an account, and an audit log of every change. A suspended person cannot log in or use the site. |
 | Home page | A 3D hero, a showcase of 7 demo sites (`/showcase`), the team and PCIU. |
 | Legal | Privacy Policy (`/privacy`) and Terms of Service (`/terms`). |
+| Roadmap and previews | `/roadmap` lists what works today and what is still to come. Every feature that is not built yet has a "Coming soon" preview window with sample data: the Publish button and the **More** menu in the editor, the bell in the top bar, the "What's next" box on the Dashboard and the "Delete my account" link on the Profile page. A preview is only a picture of the plan. Nothing in it is saved, sent or published. |
 
 ## Not built yet
 
-Project chat, direct messages and notifications; editing together live; the Publish button with code export and form answers; the AI helper; ratings and reviews; PDF tools; sandbox payments; confirmation emails; "delete my account". `BUILD_PROGRESS.md` has the full list.
+Project chat, direct messages and notifications; editing together live; publishing a site and downloading its code; forms and their answers; the AI helper; ratings and reviews; PDF tools; sandbox payments; confirmation emails; "delete my account". Each of them has a "Coming soon" preview (see `/roadmap`), but the feature itself does not work yet. Two documents are also still to finish: the security check report and the performance measurements. `BUILD_PROGRESS.md` has the full list.
 
 ---
 
@@ -120,7 +121,7 @@ The server listens on `0.0.0.0` at the port specified in `PORT` (or 3000), servi
 The rules and services have unit tests that run with Node's test runner, for example:
 
 ```bash
-npx tsx --test src/server/features/adminRules.test.ts src/server/features/teamRules.test.ts src/server/googleClaims.test.ts src/lib/templateCombine.test.ts
+npx tsx --test src/server/features/adminRules.test.ts src/server/features/teamRules.test.ts src/server/googleClaims.test.ts src/lib/templateCombine.test.ts src/lib/plannedFeatures.test.ts
 ```
 
 ---
@@ -135,7 +136,7 @@ See `DEPLOY.md` for the step-by-step guide to put BuildIt online with GitHub, Re
 
 - `/` is the home page: a 3D animated hero, how it works, the template ring, the showcase, the team and Port City International University.
 - `/showcase` shows 7 demo sites, one for each template. `/showcase/<name>` opens one of them full size. Buttons and forms inside a demo do nothing and invite the visitor to register.
-- `/p/<address>` is the public page of a published project. The 7 demo sites work there. Any project that is marked published and public in the database works too. There is no Publish button in the editor yet. Forms on these pages do not send anything yet.
+- `/p/<address>` is the public page of a published project. The 7 demo sites work there. Any project that is marked published and public in the database works too. The Publish button in the editor only opens a "Coming soon" preview, because publishing is not built yet. Forms on these pages do not send anything yet.
 - On every start the server creates 4 team accounts (`team_naimul`, `team_tohidul`, `team_chirananda`, `team_saifulla`) and the 7 demo sites. Nothing is duplicated when the server restarts. These 4 accounts cannot be used to log in. Their profile pages are `/u/team_naimul` and so on.
 
 ### Where to change things
@@ -148,4 +149,5 @@ See `DEPLOY.md` for the step-by-step guide to put BuildIt online with GitHub, Re
 | University photos | `public/pciu/campus.jpg`, `cse.jpg`, `logo.png` (see `public/pciu/README.txt`) |
 | Demo site titles and descriptions | `DEMO_CONFIG` in `src/lib/siteData.ts` |
 | Home page look | `src/landing/landing.css` and `src/pages/HomePage.tsx` |
+| Roadmap and "Coming soon" texts (names, plans, status, date) | `src/lib/plannedFeatures.ts` |
 

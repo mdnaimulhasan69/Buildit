@@ -5,6 +5,7 @@ import { fetchMyProfile, updateProfileApi } from '../lib/api-client.ts';
 import { validateProfileName, validateProfileBio, validateSocialLink, validateProfilePicture } from '../lib/validation.ts';
 import { User, Camera, Link as LinkIcon, Plus, Trash2, ExternalLink, ArrowLeft, Check, AlertCircle, LogOut } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
+import { ComingSoonButton } from '../components/features/ComingSoonButton.tsx';
 
 interface ProfilePageProps {
   navigate: (path: string) => void;
@@ -446,6 +447,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ navigate }) => {
           </button>
         </div>
       </form>
+
+      <p className="mt-6 text-center text-xs text-gray-500">
+        Want to leave BuildIt?{' '}
+        <ComingSoonButton
+          featureId="delete-account"
+          navigate={navigate}
+          className="font-medium text-gray-600 underline underline-offset-2 hover:text-red-700"
+        >
+          Delete my account
+        </ComingSoonButton>{' '}
+        (coming soon)
+      </p>
 
       <ConfirmDialog
         open={confirmOut}
